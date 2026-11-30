@@ -22,7 +22,7 @@ app.use((req, res) => {
 });
 
 // Central error handler: Express recognises it by its 4 arguments
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error(err);
   res.status(500).json({ error: 'Internal server error' });
 });
