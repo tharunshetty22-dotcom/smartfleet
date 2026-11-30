@@ -1,0 +1,27 @@
+import express from 'express';
+import mongoose from 'mongoose';
+
+const app = express();
+
+app.use(express.json());
+
+app.get('/api/health', (req, res) => {
+  const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+  res.json({
+    status: 'ok',
+    database: states[mongoose.connection.readyState] ?? 'unknown',
+  });
+});
+
+// 404 handler: runs only if no route above matched
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Central error handler: Express recognises it by its 4 arguments
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+export default app;
