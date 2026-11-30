@@ -1,9 +1,12 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import vehicleRoutes from './routes/vehicleRoutes.js';
 
 const app = express();
 
 app.use(express.json());
+
+app.use('/api/vehicles', vehicleRoutes);
 
 app.get('/api/health', (req, res) => {
   const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
