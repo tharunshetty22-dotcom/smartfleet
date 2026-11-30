@@ -37,7 +37,7 @@ describe('VehicleList', () => {
   it('shows a message when there are no vehicles', async () => {
     getVehicles.mockResolvedValue([])
     render(<VehicleList />)
-    expect(await screen.findByText('No trucks yet.')).toBeInTheDocument()
+    expect(await screen.findByText('No vehicles yet.')).toBeInTheDocument()
   })
 
   it('shows the API error when saving fails', async () => {
