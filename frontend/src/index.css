@@ -1,0 +1,8 @@
+body{margin:0;font-family:system-ui,sans-serif;color:#1f2937;background:#f9fafb}
+main{max-width:900px;margin:0 auto;padding:24px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:10px;border:1px solid #d1d5db;text-align:left}
+form{display:grid;gap:10px;margin-bottom:24px}
+label{display:grid;gap:4px}
+input,select,button{padding:8px;font:inherit}
+td button{margin-right:8px}
