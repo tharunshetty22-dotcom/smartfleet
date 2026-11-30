@@ -27,8 +27,15 @@ const vehicleSchema = new mongoose.Schema(
     },
     insuranceExpiry: { type: Date },
     emissionsExpiry: { type: Date },
+    driver: { type: mongoose.Schema.Types.ObjectId, ref: 'Driver' },
   },
   { timestamps: true }
+);
+
+// One driver per vehicle. Vehicles without a driver are not checked.
+vehicleSchema.index(
+  { driver: 1 },
+  { unique: true, partialFilterExpression: { driver: { $type: 'objectId' } } }
 );
 
 const Vehicle = mongoose.model('Vehicle', vehicleSchema);
