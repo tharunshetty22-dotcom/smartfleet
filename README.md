@@ -17,4 +17,4 @@ AI-powered fleet management app (work in progress).
 `cd backend` then `npm test`
 
 ## Status
-Phase 1 (backend foundation) in progress.
+Phase 1 (backend foundation) complete. Next: vehicle management.
