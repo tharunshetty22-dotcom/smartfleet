@@ -55,7 +55,7 @@ export async function updateVehicle(req, res) {
   }
   try {
     const vehicle = await Vehicle.findByIdAndUpdate(req.params.id, parsed.data, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!vehicle) {
