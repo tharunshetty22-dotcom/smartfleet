@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import VehicleList from './components/VehicleList.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import DriversPage from './pages/DriversPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import MaintenancePage from './pages/MaintenancePage.jsx'
+import { clearToken, getToken, setUnauthorizedHandler } from './services/apiClient.js'
 import './layout.css'
-
 
 const PAGES = [
   { id: 'dashboard', label: 'Dashboard', Component: DashboardPage },
@@ -14,12 +15,31 @@ const PAGES = [
 ]
 
 export default function App() {
+  const [loggedIn, setLoggedIn] = useState(() => Boolean(getToken()))
   const [pageId, setPageId] = useState('dashboard')
+
+  // An expired or invalid token sends the user back to the login page
+  useEffect(() => {
+    setUnauthorizedHandler(() => setLoggedIn(false))
+    return () => setUnauthorizedHandler(null)
+  }, [])
+
+  function handleLoggedIn() {
+    setPageId('dashboard')
+    setLoggedIn(true)
+  }
+
+  function handleLogout() {
+    clearToken()
+    setLoggedIn(false)
+  }
+
+  if (!loggedIn) return <LoginPage onLoggedIn={handleLoggedIn} />
+
   const { Component } = PAGES.find((page) => page.id === pageId)
 
   return (
     <main>
-      <h1>SmartFleet</h1>
       <nav aria-label="Main">
         {PAGES.map((page) => (
           <button
@@ -31,6 +51,9 @@ export default function App() {
             {page.label}
           </button>
         ))}
+        <button type="button" onClick={handleLogout}>
+          Log out
+        </button>
       </nav>
       <Component />
     </main>
