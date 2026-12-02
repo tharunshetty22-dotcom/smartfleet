@@ -29,3 +29,5 @@ export const createVehicle = (data) => request(BASE_URL, jsonOptions('POST', dat
 export const updateVehicle = (id, data) =>
   request(`${BASE_URL}/${id}`, jsonOptions('PUT', data))
 export const deleteVehicle = (id) => request(`${BASE_URL}/${id}`, { method: 'DELETE' })
+export const assignDriver = (vehicleId, driverId) =>
+  request(`${BASE_URL}/${vehicleId}/driver`, jsonOptions('PUT', { driverId }))

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createDriver, deleteDriver, getDrivers } from '../services/driverApi.js'
-import { getVehicles } from '../services/vehicleApi.js'
+import { assignDriver, getVehicles } from '../services/vehicleApi.js'
 
 const emptyForm = { name: '', phone: '', licenceNumber: '' }
 
@@ -13,6 +13,7 @@ export default function DriversPage() {
   const [form, setForm] = useState(emptyForm)
   const [saving, setSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [assigningId, setAssigningId] = useState(null)
 
   useEffect(() => {
     let ignore = false
@@ -67,10 +68,31 @@ export default function DriversPage() {
     }
   }
 
+  const vehicleFor = (driver) => vehicles.find((v) => v.driver === driver._id)
+
+  async function handleAssign(driver, newVehicleId) {
+    const current = vehicleFor(driver)
+    if ((current?._id ?? '') === newVehicleId) return
+    setAssigningId(driver._id)
+    setActionError('')
+    try {
+      // One driver per vehicle: free the old vehicle before taking the new one
+      if (current) await assignDriver(current._id, null)
+      if (newVehicleId) await assignDriver(newVehicleId, driver._id)
+    } catch (err) {
+      setActionError(err.message)
+    }
+    try {
+      // Reload so the screen always matches the database, even after a failure
+      setVehicles(await getVehicles())
+    } catch (err) {
+      setActionError(err.message)
+    }
+    setAssigningId(null)
+  }
+
   if (loading) return <p>Loading drivers...</p>
   if (loadError) return <p role="alert">Could not load drivers: {loadError}</p>
-
-  const vehicleFor = (driver) => vehicles.find((v) => v.driver === driver._id)
 
   return (
     <section>
@@ -131,7 +153,25 @@ export default function DriversPage() {
                 <td>{driver.phone}</td>
                 <td>{driver.licenceNumber}</td>
                 <td>{driver.available ? 'Yes' : 'No'}</td>
-                <td>{vehicleFor(driver)?.registrationNumber ?? 'Unassigned'}</td>
+                <td>
+                  <select
+                    aria-label={`Assigned vehicle for ${driver.name}`}
+                    value={vehicleFor(driver)?._id ?? ''}
+                    onChange={(event) => handleAssign(driver, event.target.value)}
+                    disabled={assigningId !== null}
+                  >
+                    <option value="">Unassigned</option>
+                    {vehicles.map((vehicle) => {
+                      const takenByOther = vehicle.driver && vehicle.driver !== driver._id
+                      return (
+                        <option key={vehicle._id} value={vehicle._id} disabled={takenByOther}>
+                          {vehicle.registrationNumber}
+                          {takenByOther ? ' (assigned)' : ''}
+                        </option>
+                      )
+                    })}
+                  </select>
+                </td>
                 <td>
                   <button
                     aria-label={`Delete ${driver.name}`}

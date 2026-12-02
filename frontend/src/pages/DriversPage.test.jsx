@@ -1,8 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDriver, deleteDriver, getDrivers } from '../services/driverApi.js'
-import { getVehicles } from '../services/vehicleApi.js'
+import { assignDriver, getVehicles } from '../services/vehicleApi.js'
 import DriversPage from './DriversPage.jsx'
 
 vi.mock('../services/driverApi.js', () => ({
@@ -13,6 +13,7 @@ vi.mock('../services/driverApi.js', () => ({
 
 vi.mock('../services/vehicleApi.js', () => ({
   getVehicles: vi.fn(),
+  assignDriver: vi.fn(),
 }))
 
 const asha = {
@@ -41,12 +42,11 @@ describe('DriversPage', () => {
 
   afterEach(() => vi.restoreAllMocks())
 
-  it('shows each driver with the assigned vehicle', async () => {
+  it('shows each driver with the assigned vehicle selected', async () => {
     render(<DriversPage />)
-    const ashaRow = (await screen.findByText('Asha Rao')).closest('tr')
-    expect(ashaRow).toHaveTextContent('KA01AB1234')
-    const raviRow = screen.getByText('Ravi Kumar').closest('tr')
-    expect(raviRow).toHaveTextContent('Unassigned')
+    const ashaSelect = await screen.findByLabelText('Assigned vehicle for Asha Rao')
+    expect(ashaSelect).toHaveValue('v1')
+    expect(screen.getByLabelText('Assigned vehicle for Ravi Kumar')).toHaveValue('')
   })
 
   it('adds a driver and clears the form', async () => {
@@ -128,5 +128,72 @@ describe('DriversPage', () => {
     getDrivers.mockRejectedValue(new Error('Request failed (502)'))
     render(<DriversPage />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Request failed (502)')
+  })
+
+  it('assigns a free vehicle to a driver', async () => {
+    getVehicles
+      .mockResolvedValueOnce([truck, van])
+      .mockResolvedValueOnce([truck, { ...van, driver: 'd2' }])
+    assignDriver.mockResolvedValue({})
+    const user = userEvent.setup()
+    render(<DriversPage />)
+
+    const raviSelect = await screen.findByLabelText('Assigned vehicle for Ravi Kumar')
+    await user.selectOptions(raviSelect, 'v2')
+
+    await waitFor(() => expect(raviSelect).toHaveValue('v2'))
+    expect(assignDriver).toHaveBeenCalledTimes(1)
+    expect(assignDriver).toHaveBeenCalledWith('v2', 'd2')
+  })
+
+  it('unassigns a driver', async () => {
+    getVehicles
+      .mockResolvedValueOnce([truck, van])
+      .mockResolvedValueOnce([{ _id: 'v1', registrationNumber: 'KA01AB1234' }, van])
+    assignDriver.mockResolvedValue({})
+    const user = userEvent.setup()
+    render(<DriversPage />)
+
+    const ashaSelect = await screen.findByLabelText('Assigned vehicle for Asha Rao')
+    await user.selectOptions(ashaSelect, within(ashaSelect).getByRole('option', { name: 'Unassigned' }))
+
+    await waitFor(() => expect(ashaSelect).toHaveValue(''))
+    expect(assignDriver).toHaveBeenCalledTimes(1)
+    expect(assignDriver).toHaveBeenCalledWith('v1', null)
+  })
+
+  it('moves a driver by freeing the old vehicle first', async () => {
+    getVehicles
+      .mockResolvedValueOnce([truck, van])
+      .mockResolvedValueOnce([{ _id: 'v1', registrationNumber: 'KA01AB1234' }, { ...van, driver: 'd1' }])
+    assignDriver.mockResolvedValue({})
+    const user = userEvent.setup()
+    render(<DriversPage />)
+
+    const ashaSelect = await screen.findByLabelText('Assigned vehicle for Asha Rao')
+    await user.selectOptions(ashaSelect, 'v2')
+
+    await waitFor(() => expect(ashaSelect).toHaveValue('v2'))
+    expect(assignDriver).toHaveBeenNthCalledWith(1, 'v1', null)
+    expect(assignDriver).toHaveBeenNthCalledWith(2, 'v2', 'd1')
+  })
+
+  it('disables a vehicle that belongs to another driver', async () => {
+    render(<DriversPage />)
+    const raviSelect = await screen.findByLabelText('Assigned vehicle for Ravi Kumar')
+    expect(within(raviSelect).getByRole('option', { name: 'KA01AB1234 (assigned)' })).toBeDisabled()
+    expect(within(raviSelect).getByRole('option', { name: 'KA02CD5678' })).toBeEnabled()
+  })
+
+  it('shows the API error when assigning fails and keeps the old value', async () => {
+    assignDriver.mockRejectedValue(new Error('Vehicle already has a driver'))
+    const user = userEvent.setup()
+    render(<DriversPage />)
+
+    const raviSelect = await screen.findByLabelText('Assigned vehicle for Ravi Kumar')
+    await user.selectOptions(raviSelect, 'v2')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Vehicle already has a driver')
+    expect(raviSelect).toHaveValue('')
   })
 })
