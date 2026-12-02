@@ -7,6 +7,7 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { securityHeaders, corsAllowList, apiLimiter, loginLimiter } from './middleware/security.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use('/api/vehicles', requireAuth, vehicleRoutes);
 app.use('/api/drivers', requireAuth, driverRoutes);
 app.use('/api/maintenance', requireAuth, maintenanceRoutes);
 app.use('/api/dashboard', requireAuth, dashboardRoutes);
+app.use('/api/ai', requireAuth, aiRoutes);
 
 app.get('/api/health', (req, res) => {
   const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
