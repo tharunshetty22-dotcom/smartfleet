@@ -6,8 +6,18 @@ import maintenanceRoutes from './routes/maintenanceRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import { requireAuth } from './middleware/requireAuth.js';
+import { securityHeaders, corsAllowList, apiLimiter, loginLimiter } from './middleware/security.js';
 
 const app = express();
+
+app.use(securityHeaders());
+app.use(corsAllowList());
+
+// Limits are off in tests so the login tests cannot trip them
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api', apiLimiter());
+  app.use('/api/auth/login', loginLimiter());
+}
 
 app.use(express.json());
 
