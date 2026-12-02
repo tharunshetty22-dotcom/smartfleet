@@ -1,0 +1,46 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import App from './App.jsx'
+import { getDashboard } from './services/dashboardApi.js'
+
+vi.mock('./services/dashboardApi.js', () => ({
+  getDashboard: vi.fn(),
+}))
+
+vi.mock('./components/VehicleList.jsx', () => ({
+  default: () => <p>Vehicle list page</p>,
+}))
+
+describe('App navigation', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    getDashboard.mockResolvedValue({
+      vehicles: { total: 0, active: 0, inactive: 0, maintenance: 0 },
+      alertCounts: { overdue: 0, upcoming: 0 },
+      alerts: [],
+    })
+  })
+
+  it('opens on the dashboard', async () => {
+    render(<App />)
+    expect(await screen.findByText('Fleet overview')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('switches to the vehicles page and back', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText('Fleet overview')
+
+    await user.click(screen.getByRole('button', { name: 'Vehicles' }))
+    expect(screen.getByText('Vehicle list page')).toBeInTheDocument()
+    expect(screen.queryByText('Fleet overview')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Dashboard' }))
+    expect(await screen.findByText('Fleet overview')).toBeInTheDocument()
+  })
+})

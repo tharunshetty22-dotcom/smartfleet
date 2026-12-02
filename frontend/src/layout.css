@@ -1,0 +1,9 @@
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+nav button[aria-current='page'] {
+  font-weight: 700;
+  border-bottom: 3px solid #1f2937;
+}

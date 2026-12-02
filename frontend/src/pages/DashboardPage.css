@@ -1,0 +1,24 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat {
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 12px;
+}
+.stat strong {
+  display: block;
+  font-size: 1.75rem;
+}
+.severity-overdue {
+  font-weight: 700;
+  color: #b91c1c;
+}
+.severity-upcoming {
+  font-weight: 700;
+  color: #92400e;
+}
