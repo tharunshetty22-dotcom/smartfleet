@@ -2,12 +2,15 @@ import { useState } from 'react'
 import VehicleList from './components/VehicleList.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import DriversPage from './pages/DriversPage.jsx'
+import MaintenancePage from './pages/MaintenancePage.jsx'
 import './layout.css'
+
 
 const PAGES = [
   { id: 'dashboard', label: 'Dashboard', Component: DashboardPage },
   { id: 'vehicles', label: 'Vehicles', Component: VehicleList },
   { id: 'drivers', label: 'Drivers', Component: DriversPage },
+  { id: 'maintenance', label: 'Maintenance', Component: MaintenancePage },
 ]
 
 export default function App() {
