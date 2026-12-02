@@ -2,15 +2,25 @@ import { mockAnswer } from './mockAssistant.js';
 
 export const AI_TIMEOUT_MS = 10000;
 
-function withTimeout(promise, ms) {
+// Calls the provider with an abort signal. If the time runs out, the request
+// is cancelled (not just ignored) and the promise rejects.
+function callWithTimeout(call, args, ms) {
+  const controller = new AbortController();
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error('AI provider timed out')), ms);
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('AI provider timed out'));
+    }, ms);
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  // Wrapped in a promise so a provider that throws immediately is still caught.
+  const attempt = new Promise((resolve) => {
+    resolve(call({ ...args, signal: controller.signal }));
+  });
+  return Promise.race([attempt, timeout]).finally(() => clearTimeout(timer));
 }
 
-// `providers` maps a name to an async function ({ question, facts }) => text.
+// `providers` maps a name to an async function ({ question, facts, signal }) => text.
 // Returns { answer, source }: source is 'mock', 'fallback' or the provider name.
 export async function askAssistant({
   question,
@@ -29,7 +39,7 @@ export async function askAssistant({
   }
 
   try {
-    const text = await withTimeout(call({ question, facts }), timeoutMs);
+    const text = await callWithTimeout(call, { question, facts }, timeoutMs);
     if (typeof text !== 'string' || text.trim() === '') {
       throw new Error('Empty answer');
     }

@@ -11,6 +11,13 @@ const facts = {
 const question = 'Which vehicle needs service first?';
 
 describe('askAssistant', () => {
+  it('cancels the provider request when the timeout is reached', async () => {
+    let receivedSignal;
+    const result = await askAssistant({ question, facts, provider: 'fake', providers: { fake: ({ signal }) => { receivedSignal = signal; return new Promise(() => {}); } }, timeoutMs: 20 });
+    expect(result.source).toBe('fallback');
+    expect(receivedSignal.aborted).toBe(true);
+  });
+
   it('returns the mock summary for the mock provider', async () => {
     const result = await askAssistant({ question, facts, provider: 'mock' });
     expect(result.source).toBe('mock');
@@ -25,7 +32,7 @@ describe('askAssistant', () => {
       provider: 'fake',
       providers: { fake },
     });
-    expect(fake).toHaveBeenCalledWith({ question, facts });
+    expect(fake).toHaveBeenCalledWith({ question, facts, signal: expect.any(AbortSignal) });
     expect(result).toEqual({ answer: 'KA01AB1234 needs service first.', source: 'fake' });
   });
 
@@ -66,3 +73,4 @@ describe('askAssistant', () => {
     expect(result.source).toBe('fallback');
   });
 });
+
