@@ -4,6 +4,7 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import DriversPage from './pages/DriversPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MaintenancePage from './pages/MaintenancePage.jsx'
+import ManagersPage from './pages/ManagersPage.jsx'
 import { clearToken, getToken, setUnauthorizedHandler } from './services/apiClient.js'
 import './layout.css'
 
@@ -12,6 +13,7 @@ const PAGES = [
   { id: 'vehicles', label: 'Vehicles', Component: VehicleList },
   { id: 'drivers', label: 'Drivers', Component: DriversPage },
   { id: 'maintenance', label: 'Maintenance', Component: MaintenancePage },
+  { id: 'managers', label: 'Managers', Component: ManagersPage },
 ]
 
 export default function App() {
