@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { loginSchema } from '../validation/authSchema.js';
+import { loginSchema, createManagerSchema } from '../validation/authSchema.js';
 
 const BCRYPT_ROUNDS = 12;
 const TOKEN_LIFETIME = '1h';
@@ -39,4 +39,19 @@ export async function login(req, res) {
 
   // user.toJSON() strips passwordHash, so the hash is never sent
   res.json({ token, user });
+}
+
+export async function createManager(req, res) {
+  const parsed = createManagerSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json(validationError(parsed.error));
+
+  const { username, password } = parsed.data;
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+  try {
+    const user = await User.create({ username, passwordHash, role: 'manager' });
+    return res.status(201).json({ user });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ error: 'Username already exists' });
+    throw error;
+  }
 }
