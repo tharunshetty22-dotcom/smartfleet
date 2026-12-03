@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getDashboard } from '../services/dashboardApi.js'
+import AssistantBox from '../components/AssistantBox.jsx'
 import './DashboardPage.css'
 
 const SEVERITY_LABELS = { overdue: 'Overdue', upcoming: 'Upcoming' }
@@ -81,6 +82,7 @@ export default function DashboardPage() {
           </tbody>
         </table>
       )}
+    <AssistantBox />
     </section>
   )
 }
