@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { createDriver, deleteDriver, getDrivers } from '../services/driverApi.js'
 import { assignDriver, getVehicles } from '../services/vehicleApi.js'
+import { getCurrentUser } from '../services/session.js'
 
 const emptyForm = { name: '', phone: '', licenceNumber: '' }
 
 export default function DriversPage() {
+  const isAdmin = getCurrentUser().role === 'admin'
   const [drivers, setDrivers] = useState([])
   const [vehicles, setVehicles] = useState([])
   const [loading, setLoading] = useState(true)
@@ -143,7 +145,7 @@ export default function DriversPage() {
               <th>Licence</th>
               <th>Available</th>
               <th>Assigned vehicle</th>
-              <th>Actions</th>
+              {isAdmin && <th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -172,15 +174,13 @@ export default function DriversPage() {
                     })}
                   </select>
                 </td>
-                <td>
-                  <button
+                {isAdmin && <td><button
                     aria-label={`Delete ${driver.name}`}
                     onClick={() => handleDelete(driver)}
                     disabled={deletingId !== null}
                   >
                     Delete
-                  </button>
-                </td>
+                  </button></td>}
               </tr>
             ))}
           </tbody>
