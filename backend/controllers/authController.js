@@ -48,10 +48,11 @@ export async function createManager(req, res) {
   const { username, password } = parsed.data;
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   try {
-    const user = await User.create({ username, passwordHash, role: 'manager' });
+    const user = await User.create({ username, passwordHash, role: parsed.data.role ?? 'manager' });
     return res.status(201).json({ user });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ error: 'Username already exists' });
     throw error;
   }
 }
+

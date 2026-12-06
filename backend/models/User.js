@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
     },
     passwordHash: { type: String, required: true },
-    role: { type: String, enum: ['manager'], default: 'manager' },
+    role: { type: String, enum: ['admin', 'manager'], default: 'manager' },
   },
   { timestamps: true },
 );

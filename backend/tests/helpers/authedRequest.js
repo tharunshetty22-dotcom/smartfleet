@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 const TEST_SECRET = 'test-only-secret-not-used-anywhere-else';
 process.env.JWT_SECRET = TEST_SECRET;
 
-const token = jwt.sign({ sub: 'test-user-id', role: 'manager' }, TEST_SECRET, {
+const token = jwt.sign({ sub: 'test-user-id', role: 'admin' }, TEST_SECRET, {
   algorithm: 'HS256',
   expiresIn: '1h',
 });

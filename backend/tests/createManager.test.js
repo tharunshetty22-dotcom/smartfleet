@@ -8,7 +8,7 @@ import app from '../app.js';
 import User from '../models/User.js';
 
 process.env.JWT_SECRET = 'test-only-secret-for-create-manager';
-const token = jwt.sign({ sub: 'test-manager-id', role: 'manager' }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
+const token = jwt.sign({ sub: 'test-manager-id', role: 'admin' }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
 const auth = { Authorization: 'Bearer ' + token };
 const validBody = { username: 'NewManager', password: 'a-long-enough-password' };
 
@@ -67,8 +67,20 @@ describe('POST /api/auth/users', () => {
   });
 
   it('rejects unexpected extra fields', async () => {
-    const res = await request(app).post('/api/auth/users').set(auth).send({ ...validBody, role: 'admin' });
+    const res = await request(app).post('/api/auth/users').set(auth).send({ ...validBody, isAdmin: true });
     expect(res.status).toBe(400);
     expect(await User.countDocuments()).toBe(0);
   });
 });
+
+
+describe('POST /api/auth/users roles', () => {
+  it('creates an admin when asked and defaults to manager', async () => {
+    const a = await request(app).post('/api/auth/users').set(auth).send({ username: 'boss', password: 'a-long-enough-password', role: 'admin' });
+    expect(a.status).toBe(201);
+    expect(a.body.user.role).toBe('admin');
+    const m = await request(app).post('/api/auth/users').set(auth).send(validBody);
+    expect(m.body.user.role).toBe('manager');
+  });
+});
+

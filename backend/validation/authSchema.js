@@ -12,5 +12,7 @@ export const createManagerSchema = z
   .object({
     username: z.string().trim().min(3, 'Username must be at least 3 characters').max(50, 'Username is too long'),
     password: z.string().min(12, 'Password must be at least 12 characters').max(72, 'Password must be at most 72 characters'),
+    role: z.enum(['admin', 'manager']).optional(),
   })
   .strict();
+
