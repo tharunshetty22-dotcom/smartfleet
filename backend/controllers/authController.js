@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { loginSchema, createManagerSchema } from '../validation/authSchema.js';
@@ -56,3 +57,18 @@ export async function createManager(req, res) {
   }
 }
 
+
+
+export async function listManagers(req, res) {
+  const users = await User.find().sort({ username: 1 });
+  res.json({ users });
+}
+
+export async function deleteManager(req, res) {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Invalid user id' });
+  if (id === req.user.id) return res.status(400).json({ error: 'You cannot delete your own account' });
+  const deleted = await User.findByIdAndDelete(id);
+  if (!deleted) return res.status(404).json({ error: 'User not found' });
+  return res.status(204).end();
+}
