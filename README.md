@@ -13,7 +13,7 @@ AI-powered fleet management app: vehicles, drivers, maintenance, alerts, a dashb
 - Vehicles, drivers and maintenance records, with driver assignment
 - Alerts for upcoming and overdue maintenance, insurance and emissions (India time)
 - Dashboard with fleet counts and alerts
-- Manager login with JWT, protected API, security headers, CORS allow-list and rate limiting
+- Login with JWT and two roles (admin and manager), protected API, security headers, CORS allow-list and rate limiting
 - AI assistant that answers questions from a small set of fleet facts
 
 ## Run it locally
@@ -33,3 +33,8 @@ Run npm run lint and npm test in backend and in frontend. Run npm run build in f
 
 ## Status
 Phases 0 to 6 complete (foundation, vehicles, CI, drivers, maintenance, alerts, dashboard, security, AI assistant). Next: AWS deployment.
+
+## Roles and accounts
+- Two roles: admin and manager. Both can view everything, use the AI assistant, add records and assign drivers. Only admins can edit, delete and manage accounts.
+- The seed script creates a manager. To get the first admin, change that user's role to admin in the database, then log out and in again (the role is stored in the login token).
+- The backend connects to MongoDB Atlas as a limited user with readWrite on the smartfleet database only.
