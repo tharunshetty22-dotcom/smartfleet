@@ -13,6 +13,8 @@
 - A wrong password and an unknown user get exactly the same response, so an attacker cannot learn which usernames exist.
 - Risk: the token is kept in localStorage, which injected script (XSS) could read. An httpOnly cookie would be safer.
 - Also in place: helmet security headers, a CORS allow-list and rate limiting. I have not reviewed those settings line by line.
+- Roles: admin and manager. Both can view everything and add records. Only admins can edit, delete and manage accounts. The server enforces it with requireRole (403 otherwise). The frontend only hides buttons, because hiding is not security.
+- Limit: the role lives in the 1 hour login token, so a role change or a deleted account takes effect only at next login or when the token expires.
 
 ## AI assistant
 - Why an adapter: the app talks to one function and a provider name. Swapping the mock for Groq, or any other model, changes one registry line, not the controller.
@@ -27,7 +29,7 @@
 - How I checked the answers: I compared them with the dashboard numbers and the alerts list.
 
 ## Testing and CI
-- Backend: Vitest and Supertest with an in-memory MongoDB (155 tests). Frontend: Vitest and React Testing Library (47 tests).
+- Backend: Vitest and Supertest with an in-memory MongoDB (176 tests). Frontend: Vitest and React Testing Library (60 tests).
 - CI runs lint, tests and the frontend build on every push. To prove it catches failures I pushed a deliberately broken test (red), then reverted it (green).
 
 ## Problems I solved
@@ -37,3 +39,11 @@
 - Frontend tests and build failed with a missing import: a very long command never created the file. I created it in shorter pieces and checked line counts.
 - An append command ran twice and duplicated code: I rewrote the small file and checked the line count.
 - Adapter test failed after adding the cancel signal: the old test expected exactly question and facts, so I updated it and added a test that a timeout aborts the request.
+
+## CI lessons
+- CI #28 failed on a duplicate import (a lint error) although all tests passed locally. Tests and lint check different things, so I always look at lint before committing.
+- CI #33 and #35 failed because a git add left one file out: the test file went in without the page, then the page without its test file. CI caught it. Now I check git status after git add and before git commit.
+
+- Managers tab showed Not found: an old backend was still running without the new account routes. I stopped all node processes and restarted.
+- Lint warning on the Managers page: the effect called a function that set state. I made the effect load the list itself and ignore the result if the page was closed.
+- Old admin database user removed: I first checked that the app ran on the limited user, then deleted the admin user and restarted.
