@@ -7,7 +7,10 @@ import {
   updateMaintenance,
 } from '../services/maintenanceApi.js'
 import { getVehicles } from '../services/vehicleApi.js'
+import { getCurrentUser } from '../services/session.js'
 import MaintenancePage from './MaintenancePage.jsx'
+
+vi.mock('../services/session.js', () => ({ getCurrentUser: vi.fn() }))
 
 vi.mock('../services/maintenanceApi.js', () => ({
   getMaintenance: vi.fn(),
@@ -37,6 +40,7 @@ const done = {
 describe('MaintenancePage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    getCurrentUser.mockReturnValue({ id: 'a1', role: 'admin' })
     getMaintenance.mockResolvedValue([pending, done])
     getVehicles.mockResolvedValue([truck, van])
   })
@@ -140,5 +144,18 @@ describe('MaintenancePage', () => {
     getMaintenance.mockRejectedValue(new Error('Request failed (502)'))
     render(<MaintenancePage />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Request failed (502)')
+  })
+
+  it('shows Mark complete to admins', async () => {
+    render(<MaintenancePage />)
+    expect(await screen.findByRole('button', { name: 'Mark complete: Oil change' })).toBeInTheDocument()
+  })
+
+  it('hides Mark complete from managers but keeps the add form', async () => {
+    getCurrentUser.mockReturnValue({ id: 'm1', role: 'manager' })
+    render(<MaintenancePage />)
+    await screen.findByText('Oil change')
+    expect(screen.queryByRole('button', { name: /Mark complete/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add record' })).toBeInTheDocument()
   })
 })
