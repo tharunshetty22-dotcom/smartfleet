@@ -5,6 +5,7 @@ import {
   updateMaintenance,
 } from '../services/maintenanceApi.js'
 import { getVehicles } from '../services/vehicleApi.js'
+import { getCurrentUser } from '../services/session.js'
 
 const emptyForm = { vehicle: '', serviceType: '', dueDate: '', dueOdometerKm: '' }
 
@@ -29,6 +30,7 @@ function completedPayload(record) {
 }
 
 export default function MaintenancePage() {
+  const isAdmin = getCurrentUser().role === 'admin'
   const [records, setRecords] = useState([])
   const [vehicles, setVehicles] = useState([])
   const [loading, setLoading] = useState(true)
@@ -162,7 +164,7 @@ export default function MaintenancePage() {
               <th>Due date</th>
               <th>Due odometer (km)</th>
               <th>Status</th>
-              <th>Actions</th>
+              {isAdmin && <th>Actions</th>}
             </tr>
           </thead>
                     <tbody>
@@ -177,7 +179,7 @@ export default function MaintenancePage() {
                     ? `Completed ${record.completedAt.slice(0, 10)}`
                     : 'Pending'}
                 </td>
-                <td>
+                {isAdmin && <td>
                   {!record.completedAt && (
                     <button
                       aria-label={`Mark complete: ${record.serviceType}`}
@@ -187,7 +189,7 @@ export default function MaintenancePage() {
                       Mark complete
                     </button>
                   )}
-                </td>
+                </td>}
               </tr>
             ))}
           </tbody>
