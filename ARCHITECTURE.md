@@ -38,6 +38,13 @@ SmartFleet is a fleet management app: vehicles, drivers, maintenance, alerts, a 
 - The JWT is kept in localStorage, which injected script (XSS) could read. An httpOnly cookie would be safer.
 - Delete checks and deletes are separate steps, so simultaneous requests could slip between them.
 - Optional fields such as completedAt cannot be cleared through PUT.
-- Single manager account; no roles.
+- Role and identity live in the 1 hour login token, so a role change or a deleted account takes effect only at the next login or when the token expires.
+- No password reset or change, and no way to disable an account. The only last-admin protection is that you cannot delete your own account.
 - The AI assistant sees only summary facts, so it cannot answer questions about individual drivers or full vehicle details.
 - Not deployed yet: CI only, no automated deployment.
+
+## Accounts and database access
+- Two roles: admin and manager (default manager). Both can view everything, use the AI assistant, add vehicles, drivers and maintenance records, and assign drivers.
+- Only admins can edit and delete records and create, list or delete accounts. The server enforces this with requireRole and returns 403 otherwise.
+- The frontend only hides buttons and tabs the user cannot use (it reads the role from the token). It is a convenience, not security.
+- The app connects to MongoDB Atlas as a limited user (readWrite on the smartfleet database only), not as an admin user.
