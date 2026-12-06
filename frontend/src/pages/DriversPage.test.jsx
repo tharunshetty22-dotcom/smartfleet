@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDriver, deleteDriver, getDrivers } from '../services/driverApi.js'
 import { assignDriver, getVehicles } from '../services/vehicleApi.js'
+import { getCurrentUser } from '../services/session.js'
 import DriversPage from './DriversPage.jsx'
+
+vi.mock('../services/session.js', () => ({ getCurrentUser: vi.fn() }))
 
 vi.mock('../services/driverApi.js', () => ({
   getDrivers: vi.fn(),
@@ -36,6 +39,7 @@ const van = { _id: 'v2', registrationNumber: 'KA02CD5678' }
 describe('DriversPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    getCurrentUser.mockReturnValue({ id: 'a1', role: 'admin' })
     getDrivers.mockResolvedValue([asha, ravi])
     getVehicles.mockResolvedValue([truck, van])
   })
@@ -195,5 +199,17 @@ describe('DriversPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Vehicle already has a driver')
     expect(raviSelect).toHaveValue('')
+  })
+
+  it('shows Delete to admins', async () => {
+    render(<DriversPage />)
+    expect(await screen.findByRole('button', { name: 'Delete Ravi Kumar' })).toBeInTheDocument()
+  })
+
+  it('hides Delete from managers but keeps assignment', async () => {
+    getCurrentUser.mockReturnValue({ id: 'm1', role: 'manager' })
+    render(<DriversPage />)
+    expect(await screen.findByLabelText('Assigned vehicle for Ravi Kumar')).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /^Delete/ })).toHaveLength(0)
   })
 })
