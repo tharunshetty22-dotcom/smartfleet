@@ -5,6 +5,7 @@ import DriversPage from './pages/DriversPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MaintenancePage from './pages/MaintenancePage.jsx'
 import ManagersPage from './pages/ManagersPage.jsx'
+import { getCurrentUser } from './services/session.js'
 import { clearToken, getToken, setUnauthorizedHandler } from './services/apiClient.js'
 import './layout.css'
 
@@ -13,7 +14,7 @@ const PAGES = [
   { id: 'vehicles', label: 'Vehicles', Component: VehicleList },
   { id: 'drivers', label: 'Drivers', Component: DriversPage },
   { id: 'maintenance', label: 'Maintenance', Component: MaintenancePage },
-  { id: 'managers', label: 'Managers', Component: ManagersPage },
+  { id: 'managers', label: 'Managers', Component: ManagersPage, adminOnly: true },
 ]
 
 export default function App() {
@@ -38,12 +39,14 @@ export default function App() {
 
   if (!loggedIn) return <LoginPage onLoggedIn={handleLoggedIn} />
 
-  const { Component } = PAGES.find((page) => page.id === pageId)
+  const isAdmin = getCurrentUser().role === 'admin'
+  const pages = PAGES.filter((page) => isAdmin || !page.adminOnly)
+  const { Component } = pages.find((page) => page.id === pageId) ?? pages[0]
 
   return (
     <main>
       <nav aria-label="Main">
-        {PAGES.map((page) => (
+        {pages.map((page) => (
           <button
             key={page.id}
             type="button"
@@ -61,3 +64,4 @@ export default function App() {
     </main>
   )
 }
+
