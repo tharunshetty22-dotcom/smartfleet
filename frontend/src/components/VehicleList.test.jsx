@@ -2,7 +2,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createVehicle, getVehicles } from '../services/vehicleApi.js'
+import { getCurrentUser } from '../services/session.js'
 import VehicleList from './VehicleList.jsx'
+
+vi.mock('../services/session.js', () => ({ getCurrentUser: vi.fn() }))
 
 vi.mock('../services/vehicleApi.js', () => ({
   getVehicles: vi.fn(),
@@ -20,7 +23,10 @@ const truck = {
 }
 
 describe('VehicleList', () => {
-  beforeEach(() => vi.resetAllMocks())
+  beforeEach(() => {
+    vi.resetAllMocks()
+    getCurrentUser.mockReturnValue({ id: 'a1', role: 'admin' })
+  })
 
   it('shows vehicles from the API', async () => {
     getVehicles.mockResolvedValue([truck])
@@ -53,5 +59,22 @@ describe('VehicleList', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Registration number already exists',
     )
+  })
+
+  it('shows Edit and Delete to admins', async () => {
+    getVehicles.mockResolvedValue([truck])
+    render(<VehicleList />)
+    await screen.findByText('KA01AB1234')
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+  })
+
+  it('hides Edit and Delete from managers', async () => {
+    getCurrentUser.mockReturnValue({ id: 'm1', role: 'manager' })
+    getVehicles.mockResolvedValue([truck])
+    render(<VehicleList />)
+    await screen.findByText('KA01AB1234')
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
   })
 })

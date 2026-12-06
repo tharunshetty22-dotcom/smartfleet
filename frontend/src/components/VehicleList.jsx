@@ -6,8 +6,10 @@ import {
   deleteVehicle,
 } from '../services/vehicleApi.js'
 import VehicleForm from './VehicleForm.jsx'
+import { getCurrentUser } from '../services/session.js'
 
 export default function VehicleList() {
+  const isAdmin = getCurrentUser().role === 'admin'
   const [vehicles, setVehicles] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -80,7 +82,7 @@ export default function VehicleList() {
               <th>Type</th>
               <th>Status</th>
               <th>Odometer (km)</th>
-              <th>Actions</th>
+              {isAdmin && <th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -90,14 +92,12 @@ export default function VehicleList() {
                 <td>{vehicle.type}</td>
                 <td>{vehicle.status}</td>
                 <td>{vehicle.odometerKm}</td>
-                <td>
-                  <button onClick={() => setEditing(vehicle)} disabled={deletingId !== null}>
+                {isAdmin && <td><button onClick={() => setEditing(vehicle)} disabled={deletingId !== null}>
                     Edit
                   </button>
                   <button onClick={() => handleDelete(vehicle)} disabled={deletingId !== null}>
                     Delete
-                  </button>
-                </td>
+                  </button></td>}
               </tr>
             ))}
           </tbody>
